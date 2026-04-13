@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCare - Sistema de Gestión de Citas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login-view" class="view active">
+        <div class="login-container glass-card">
+            <div class="login-header">
+                <i class='bx bx-plus-medical logo-icon'></i>
+                <h1>MedCare</h1>
+                <p>Gestión de Citas Médicas</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <i class='bx bx-user'></i>
+                    <input type="text" id="username" placeholder="Usuario" required>
+                </div>
+                <div class="input-group">
+                    <i class='bx bx-lock-alt'></i>
+                    <input type="password" id="password" placeholder="Contraseña" required>
+                </div>
+                <button type="submit" class="btn-primary" id="btn-login">
+                    Iniciar Sesión <i class='bx bx-log-in-circle'></i>
+                </button>
+            </form>
+        
+        </div>
+    </div>
+
+    <div id="app-wrapper" class="app-wrapper hidden">
+        <nav class="sidebar glass-card">
+            <div class="sidebar-brand">
+                <i class='bx bx-plus-medical'></i>
+                <span>MedCare</span>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <a href="#" data-target="dashboard-view" class="nav-item active">
+                        <i class='bx bxs-dashboard'></i>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-target="patients-view" class="nav-item">
+                        <i class='bx bx-user-plus'></i>
+                        <span>Registro</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-target="appointments-view" class="nav-item">
+                        <i class='bx bx-calendar-event'></i>
+                        <span>Citas</span>
+                    </a>
+                </li>
+                <li class="logout-link">
+                    <a href="#" id="btn-logout" class="nav-item">
+                        <i class='bx bx-log-out'></i>
+                        <span>Salir</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="topbar glass-card">
+                <h2 id="current-view-title">Inicio</h2>
+                <div class="user-profile">
+                    <span class="avatar-circle">M</span>
+                    <span>Admin</span>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <section id="dashboard-view" class="app-view active">
+                    <div class="welcome-banner glass-card">
+                        <div class="banner-text">
+                            <h3>Bienvenido al sistema integrado MedCare</h3>
+                            <p>Aquí puedes visualizar un resumen de la gestión médica actual.</p>
+                        </div>
+                        <i class='bx bx-pulse banner-icon'></i>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon patient-icon">
+                                <i class='bx bx-user-plus'></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Pacientes</h3>
+                                <p id="total-patients-count" class="counter">0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card glass-card">
+                            <div class="stat-icon appointment-icon">
+                                <i class='bx bx-calendar-check'></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Citas</h3>
+                                <p id="total-appointments-count" class="counter">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="patients-view" class="app-view hidden">
+                    <div class="module-layout">
+                        <div class="form-section glass-card">
+                            <h3>Registrar</h3>
+                            <form id="patient-form">
+                                <div class="input-group">
+                                    <i class='bx bx-briefcase'></i>
+                                    <select id="user-role" required>
+                                        <option value="" disabled selected>Seleccione el Rol</option>
+                                        <option value="Paciente">Paciente</option>
+                                        <option value="Doctor">Doctor</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <i class='bx bx-user'></i>
+                                    <input type="text" id="patient-name" placeholder="Nombre completo" required>
+                                </div>
+                                <div class="input-group">
+                                    <i class='bx bx-id-card'></i>
+                                    <input type="text" id="patient-dni" placeholder="Cédula (DNI)" required>
+                                </div>
+                                <div class="input-group">
+                                    <i class='bx bx-calendar'></i>
+                                    <input type="number" id="patient-age" placeholder="Edad" min="0" required>
+                                </div>
+                                <div class="input-group">
+                                    <i class='bx bx-male-female'></i>
+                                    <select id="patient-sex" required>
+                                        <option value="" disabled selected>Sexo</option>
+                                        <option value="Masculino">Masculino</option>
+                                        <option value="Femenino">Femenino</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <i class='bx bx-phone'></i>
+                                    <input type="tel" id="patient-phone" placeholder="Teléfono" required>
+                                </div>
+                                <button type="submit" class="btn-primary">Registrar</button>
+                            </form>
+                        </div>
+
+                        <div class="table-section glass-card">
+                            <h3>Listado</h3>
+                            <div class="table-responsive">
+                                <table id="patients-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Rol</th>
+                                            <th>Cédula</th>
+                                            <th>Nombre Completo</th>
+                                            <th>Edad</th>
+                                            <th>Sexo</th>
+                                            <th>Teléfono</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="empty-state" id="patients-empty-state">
+                                <i class='bx bx-folder-open'></i>
+                                <p>No hay registros.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="appointments-view" class="app-view hidden">
+                    <div class="module-layout">
+                        <div class="form-section glass-card">
+                            <h3>Registrar Nueva Cita</h3>
+                            <form id="appointment-form">
+                                <div class="custom-select-wrapper" id="custom-patient-select">
+                                    <div class="custom-select-display" id="appointment-patient-display">
+                                        <i class='bx bx-user'></i>
+                                        <span class="selected-text" id="appointment-patient-text">Seleccione un paciente...</span>
+                                        <i class='bx bx-chevron-down arrow'></i>
+                                    </div>
+                                    <div class="custom-select-dropdown hidden" id="custom-patient-dropdown">
+                                        <div class="custom-select-search">
+                                            <i class='bx bx-search'></i>
+                                            <input type="text" id="patient-search-input" placeholder="Buscar paciente...">
+                                        </div>
+                                        <ul class="custom-select-options" id="appointment-patient-list">
+                                        </ul>
+                                    </div>
+                                    <input type="text" id="appointment-patient" style="opacity:0; position:absolute; z-index:-1; height:0;" required>
+                                </div>
+                                <div class="custom-select-wrapper" id="custom-doctor-select">
+                                    <div class="custom-select-display" id="appointment-doctor-display">
+                                        <i class='bx bx-plus-medical'></i>
+                                        <span class="selected-text" id="appointment-doctor-text">Seleccione un doctor...</span>
+                                        <i class='bx bx-chevron-down arrow'></i>
+                                    </div>
+                                    <div class="custom-select-dropdown hidden" id="custom-doctor-dropdown">
+                                        <div class="custom-select-search">
+                                            <i class='bx bx-search'></i>
+                                            <input type="text" id="doctor-search-input" placeholder="Buscar doctor...">
+                                        </div>
+                                        <ul class="custom-select-options" id="appointment-doctor-list">
+                                        </ul>
+                                    </div>
+                                    <input type="text" id="appointment-doctor" style="opacity:0; position:absolute; z-index:-1; height:0;" required>
+                                </div>
+                                <div class="input-group">
+                                    <i class='bx bx-calendar'></i>
+                                    <input type="datetime-local" id="appointment-date" required>
+                                </div>
+                                <button type="submit" class="btn-primary">Programar Cita</button>
+                            </form>
+                        </div>
+
+                        <div class="table-section glass-card">
+                            <div class="table-header">
+                                <h3>Listado de Citas</h3>
+                                <div class="search-box">
+                                    <i class='bx bx-search'></i>
+                                    <input type="text" id="search-appointments" placeholder="Buscar por paciente...">
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table id="appointments-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Paciente</th>
+                                            <th>Doctor</th>
+                                            <th>Fecha y Hora</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="empty-state" id="appointments-empty-state">
+                                <i class='bx bx-calendar-x'></i>
+                                <p>No hay citas registradas.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden">
+        <i class='bx bx-check-circle'></i>
+        <span id="toast-message">Operación exitosa</span>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
