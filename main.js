@@ -1,7 +1,9 @@
 
 const state = {
     patients: [],
-    appointments: []
+    doctors: [],
+    appointments: [],
+    systemUsers: []
 };
 
 
@@ -14,10 +16,18 @@ const currentViewTitle = document.getElementById('current-view-title');
 const loginForm = document.getElementById('login-form');
 const logoutBtn = document.getElementById('btn-logout');
 
+const btnOpenUserModal = document.getElementById('btn-open-user-modal');
+const adminModal = document.getElementById('admin-modal');
+const btnCloseModal = document.getElementById('btn-close-modal');
+const adminUserForm = document.getElementById('admin-user-form');
+
 const patientForm = document.getElementById('patient-form');
-const userRoleInput = document.getElementById('user-role');
 const patientsTableBody = document.querySelector('#patients-table tbody');
 const patientsEmptyState = document.getElementById('patients-empty-state');
+
+const doctorForm = document.getElementById('doctor-form');
+const doctorsTableBody = document.querySelector('#doctors-table tbody');
+const doctorsEmptyState = document.getElementById('doctors-empty-state');
 
 const appointmentForm = document.getElementById('appointment-form');
 const appointmentsTableBody = document.querySelector('#appointments-table tbody');
@@ -144,7 +154,6 @@ function renderPatients() {
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td><strong>#${patient.id}</strong></td>
-                <td><span class="status-badge" style="background: rgba(255,255,255,0.1); color: #fff;">${patient.role}</span></td>
                 <td>${patient.dni}</td>
                 <td>${patient.name}</td>
                 <td>${patient.age} años</td>
@@ -155,8 +164,33 @@ function renderPatients() {
         });
     }
     
-    
     updatePatientSelect();
+}
+
+function renderDoctors() {
+    doctorsTableBody.innerHTML = '';
+    
+    if (state.doctors.length === 0) {
+        doctorsEmptyState.style.display = 'block';
+    } else {
+        doctorsEmptyState.style.display = 'none';
+        
+        state.doctors.forEach(doctor => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>#${doctor.id}</strong></td>
+                <td>${doctor.dni}</td>
+                <td>${doctor.name}</td>
+                <td><span class="status-badge" style="background: rgba(255,255,255,0.1); color: #fff;">${doctor.specialization}</span></td>
+                <td>${doctor.age} años</td>
+                <td>${doctor.sex}</td>
+                <td>${doctor.phone}</td>
+            `;
+            doctorsTableBody.appendChild(row);
+        });
+    }
+    
+    updateDoctorSelect();
 }
 
 function updatePatientSelect(filterTerm = '') {
@@ -165,7 +199,7 @@ function updatePatientSelect(filterTerm = '') {
     let hasResults = false;
     
     state.patients.forEach(patient => {
-        if (patient.role === 'Paciente' && (patient.name.toLowerCase().includes(termLower) || patient.dni.toLowerCase().includes(termLower))) {
+        if (patient.name.toLowerCase().includes(termLower) || patient.dni.toLowerCase().includes(termLower)) {
             hasResults = true;
             const li = document.createElement('li');
             li.textContent = patient.name + ' (' + patient.dni + ')';
@@ -180,9 +214,9 @@ function updatePatientSelect(filterTerm = '') {
         }
     });
 
-    if (!hasResults && state.patients.some(p => p.role === 'Paciente')) {
+    if (!hasResults && state.patients.length > 0) {
         appointmentPatientList.innerHTML = '<li class="empty-opt">Sin coincidencias</li>';
-    } else if (!state.patients.some(p => p.role === 'Paciente')) {
+    } else if (state.patients.length === 0) {
         appointmentPatientList.innerHTML = '<li class="empty-opt">No hay pacientes registrados</li>';
     }
 }
@@ -192,8 +226,8 @@ function updateDoctorSelect(filterTerm = '') {
     const termLower = filterTerm.toLowerCase();
     let hasResults = false;
     
-    state.patients.forEach(doctor => {
-        if (doctor.role === 'Doctor' && (doctor.name.toLowerCase().includes(termLower) || doctor.dni.toLowerCase().includes(termLower))) {
+    state.doctors.forEach(doctor => {
+        if (doctor.name.toLowerCase().includes(termLower) || doctor.dni.toLowerCase().includes(termLower)) {
             hasResults = true;
             const li = document.createElement('li');
             li.textContent = doctor.name + ' (' + doctor.dni + ')';
@@ -208,10 +242,10 @@ function updateDoctorSelect(filterTerm = '') {
         }
     });
 
-    if (!hasResults && state.patients.some(p => p.role === 'Doctor')) {
+    if (!hasResults && state.doctors.length > 0) {
         appointmentDoctorList.innerHTML = '<li class="empty-opt">Sin coincidencias</li>';
-    } else if (!state.patients.some(p => p.role === 'Doctor')) {
-        appointmentDoctorList.innerHTML = '<li class="empty-opt">No hay doctores registrados</li>';
+    } else if (state.doctors.length === 0) {
+        appointmentDoctorList.innerHTML = '<li class="empty-opt">No hay médicos registrados</li>';
     }
 }
 
@@ -258,7 +292,6 @@ patientForm.addEventListener('submit', (e) => {
     
     const newPatient = {
         id: generateId(),
-        role: userRoleInput.value,
         name: nameInput.value.trim(),
         dni: dniInput.value.trim(),
         age: ageInput.value.trim(),
@@ -276,7 +309,34 @@ patientForm.addEventListener('submit', (e) => {
     showToast('Paciente registrado exitosamente');
 });
 
-
+doctorForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const nameInput = document.getElementById('doctor-name');
+    const dniInput = document.getElementById('doctor-dni');
+    const specialtyInput = document.getElementById('doctor-specialty');
+    const ageInput = document.getElementById('doctor-age');
+    const sexInput = document.getElementById('doctor-sex');
+    const phoneInput = document.getElementById('doctor-phone');
+    
+    const newDoctor = {
+        id: generateId(),
+        name: nameInput.value.trim(),
+        dni: dniInput.value.trim(),
+        specialization: specialtyInput.value.trim(),
+        age: ageInput.value.trim(),
+        sex: sexInput.value,
+        phone: phoneInput.value.trim()
+    };
+    
+    state.doctors.push(newDoctor);
+    
+    doctorForm.reset();
+    
+    renderDoctors();
+    
+    showToast('Médico registrado exitosamente');
+});
 
 function renderAppointments(searchTerm = '') {
     appointmentsTableBody.innerHTML = '';
@@ -303,7 +363,7 @@ function renderAppointments(searchTerm = '') {
             const patient = state.patients.find(p => p.id === appointment.patientId);
             const patientName = patient ? patient.name : 'Desconocido';
             
-            const doctor = state.patients.find(d => d.id === appointment.doctorId);
+            const doctor = state.doctors.find(d => d.id === appointment.doctorId);
             const doctorName = doctor ? doctor.name : 'Desconocido';
             
             const dateObj = new Date(appointment.date);
@@ -384,5 +444,45 @@ document.addEventListener('click', (e) => {
     }
 });
 
+if (btnOpenUserModal) {
+    btnOpenUserModal.addEventListener('click', (e) => {
+        e.preventDefault();
+        adminModal.classList.remove('hidden');
+        setTimeout(() => adminModal.classList.add('show'), 10);
+    });
+}
+
+function closeAdminModal() {
+    adminModal.classList.remove('show');
+    setTimeout(() => adminModal.classList.add('hidden'), 300);
+}
+
+if (btnCloseModal) {
+    btnCloseModal.addEventListener('click', closeAdminModal);
+}
+
+if (adminUserForm) {
+    adminUserForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const newUser = {
+            id: generateId(),
+            name: document.getElementById('admin-name').value.trim(),
+            dni: document.getElementById('admin-dni').value.trim(),
+            birthdate: document.getElementById('admin-birthdate').value,
+            sex: document.getElementById('admin-sex').value,
+            role: document.getElementById('admin-role').value.trim(),
+            phone: document.getElementById('admin-phone').value.trim()
+        };
+        
+        state.systemUsers.push(newUser);
+        adminUserForm.reset();
+        closeAdminModal();
+        showToast('Usuario Admin creado exitosamente');
+    });
+}
+
+
 renderPatients();
+renderDoctors();
 renderAppointments();

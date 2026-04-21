@@ -526,6 +526,89 @@ tr:hover td {
 .custom-select-options li:hover { background: rgba(14, 165, 233, 0.2); }
 .custom-select-options li.empty-opt { color: var(--text-muted); font-style: italic; cursor: default; }
 
+/* Footer Minimalista */
+.app-footer-minimal {
+    text-align: center;
+    padding: 10px;
+    margin-top: 15px;
+    flex-shrink: 0;
+}
+
+.app-footer-minimal p {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.70rem;
+    letter-spacing: 0.5px;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.app-footer-minimal i {
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+/* Modals */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.modal-overlay:not(.hidden) {
+    display: flex !important;
+}
+.modal-overlay.show {
+    opacity: 1;
+}
+
+.modal-card {
+    width: 90%;
+    max-width: 450px;
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+    padding: 30px;
+}
+.modal-overlay.show .modal-card {
+    transform: translateY(0);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 15px;
+}
+.modal-header h3 {
+    color: var(--primary);
+    font-size: 1.3rem;
+    margin: 0;
+}
+.modal-close {
+    font-size: 1.8rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.3s;
+}
+.modal-close:hover {
+    color: var(--accent);
+}
+
 @media (max-width: 900px) {
     .module-layout {
         grid-template-columns: 1fr;
